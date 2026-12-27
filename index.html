@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HN-221512 — Consola de Observatorio Relativista</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="canvas-container" aria-label="Simulación interactiva de agujero negro relativista"></div>
+
+  <header class="hud-brand" aria-hidden="false">
+    <h1>HN-221512</h1>
+    <p class="brand-subtitle">Lente gravitacional · disco relativista</p>
+  </header>
+
+  <section id="telemetry-hud" class="telemetry-hud" aria-label="Telemetría relativista en vivo">
+    <span class="telemetry-item">
+      <span class="telemetry-label">DIST</span>
+      <span id="telemetry-distance" class="telemetry-value">15.80 r<sub>s</sub></span>
+    </span>
+    <span class="telemetry-sep" aria-hidden="true">|</span>
+    <span class="telemetry-item">
+      <span class="telemetry-label">&tau;</span>
+      <span id="telemetry-dilation" class="telemetry-value">1.033×</span>
+    </span>
+    <span class="telemetry-sep" aria-hidden="true">|</span>
+    <span class="telemetry-item">
+      <span class="telemetry-label">T<sub>H</sub></span>
+      <span id="telemetry-hawking" class="telemetry-value">1.00 T<sub>0</sub></span>
+    </span>
+    <span class="telemetry-sep" aria-hidden="true">|</span>
+    <span class="telemetry-item">
+      <span id="telemetry-fps" class="telemetry-value">-- FPS</span>
+    </span>
+  </section>
+
+  <div id="utility-dock" class="utility-dock" role="toolbar" aria-label="Herramientas rápidas">
+    <button
+      id="btn-audio"
+      class="dock-btn"
+      type="button"
+      aria-pressed="false"
+      title="Activar o desactivar audio cósmico"
+    >
+      Audio: OFF
+    </button>
+    <button
+      id="btn-capture-png"
+      class="dock-btn"
+      type="button"
+      title="Descargar captura limpia en PNG"
+    >
+      PNG
+    </button>
+    <button
+      id="btn-view-zero"
+      class="dock-btn"
+      type="button"
+      aria-pressed="false"
+      title="Ocultar interfaz (tecla H)"
+    >
+      Vista 0
+    </button>
+  </div>
+
+  <div id="event-banner" class="event-banner hidden" role="status" aria-live="polite">
+    <span id="event-banner-text" class="event-banner-text">Horizonte de eventos cruzado</span>
+    <button id="btn-event-action" class="obs-btn is-accent" type="button">
+      Escapar del horizonte
+    </button>
+  </div>
+
+  <button
+    id="btn-exit-view-zero"
+    class="view-zero-exit"
+    type="button"
+    title="Mostrar interfaz (tecla H)"
+    aria-label="Salir de Vista 0 y mostrar interfaz"
+  >
+    UI <kbd>H</kbd>
+  </button>
+
+  <aside id="control-panel" class="control-panel" aria-label="Consola de simulación">
+    <div class="panel-header">
+      <div class="panel-tabs" role="tablist" aria-label="Secciones de control">
+        <button
+          id="tab-physics"
+          class="tab-btn is-active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tabpanel-physics"
+          data-tab="physics"
+        >
+          FÍSICA
+        </button>
+        <button
+          id="tab-camera"
+          class="tab-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tabpanel-camera"
+          data-tab="camera"
+        >
+          CÁMARA
+        </button>
+      </div>
+      <button
+        id="btn-toggle-panel"
+        class="icon-btn"
+        type="button"
+        aria-expanded="true"
+        aria-controls="panel-body"
+        title="Plegar o desplegar consola"
+      >
+        <svg class="chevron-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <div id="panel-body" class="panel-body">
+
+      <div id="tabpanel-physics" class="tab-panel" role="tabpanel" aria-labelledby="tab-physics">
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-mass">Masa / Radio r<sub>s</sub></label>
+            <output id="value-mass" for="slider-mass">1.00 r<sub>s</sub></output>
+          </div>
+          <input
+            id="slider-mass"
+            type="range"
+            min="0.55"
+            max="1.75"
+            step="0.01"
+            value="1.00"
+          />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-spin">Inclinación / Spin</label>
+            <output id="value-spin" for="slider-spin">+0.25</output>
+          </div>
+          <input
+            id="slider-spin"
+            type="range"
+            min="-0.95"
+            max="0.95"
+            step="0.01"
+            value="0.25"
+          />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-doppler">Intensidad Doppler</label>
+            <output id="value-doppler" for="slider-doppler">1.00×</output>
+          </div>
+          <input
+            id="slider-doppler"
+            type="range"
+            min="0.00"
+            max="2.00"
+            step="0.05"
+            value="1.00"
+          />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-speed">Velocidad de rotación</label>
+            <output id="value-speed" for="slider-speed">1.00×</output>
+          </div>
+          <input
+            id="slider-speed"
+            type="range"
+            min="0.00"
+            max="3.00"
+            step="0.05"
+            value="1.00"
+          />
+        </div>
+
+        <div class="panel-section">
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <label for="toggle-hawking" class="toggle-label">Radiación de Hawking</label>
+              <span class="toggle-note">escala visual amplificada</span>
+            </div>
+            <label class="switch" aria-label="Activar o desactivar radiación de Hawking">
+              <input id="toggle-hawking" type="checkbox" />
+              <span class="switch-slider" aria-hidden="true"></span>
+            </label>
+          </div>
+          <button id="btn-evaporate" class="obs-btn full-width" type="button" aria-pressed="false">
+            Evaporar
+          </button>
+        </div>
+
+        <div class="panel-section">
+          <div class="control-label-row">
+            <span class="section-mini-label">Rendimiento</span>
+          </div>
+          <div class="segmented-control" role="group" aria-label="Límite de cuadros por segundo">
+            <button id="btn-fps-60" class="segment-btn is-active" type="button" aria-pressed="true">
+              60 FPS
+            </button>
+            <button id="btn-fps-30" class="segment-btn" type="button" aria-pressed="false">
+              30 FPS Eco
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabpanel-camera" class="tab-panel" role="tabpanel" aria-labelledby="tab-camera" hidden>
+        <div class="control-group">
+          <div class="control-label-row">
+            <span class="section-mini-label">Presets orbitales</span>
+          </div>
+          <div class="preset-grid" role="group" aria-label="Presets de cámara">
+            <button class="preset-btn" type="button" data-preset="deep">Espacio profundo</button>
+            <button class="preset-btn is-active" type="button" data-preset="gargantua">Cercano</button>
+            <button class="preset-btn" type="button" data-preset="grazing">Borde rasante</button>
+            <button class="preset-btn" type="button" data-preset="north">Polo norte</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <button id="btn-approach" class="obs-btn full-width" type="button" aria-pressed="false">
+            Acercamiento
+          </button>
+          <button id="btn-infall" class="obs-btn full-width" type="button" aria-pressed="false">
+            Caer al horizonte
+          </button>
+        </div>
+
+        <p class="controls-hint">
+          Arrastra para orbitar · Rueda/pellizco para zoom
+        </p>
+      </div>
+
+      <div class="panel-footer">
+        <button id="btn-pause" class="obs-btn" type="button" aria-pressed="false">
+          Pausa
+        </button>
+        <button id="btn-reset" class="obs-btn" type="button">
+          Reset
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="status-overlay" class="status-overlay hidden" role="alert" aria-live="assertive">
+    <div class="status-card">
+      <h2 id="status-title">Contexto WebGL pausado</h2>
+      <p id="status-message">Esperando recuperación del dispositivo gráfico...</p>
+      <button id="btn-reload" class="obs-btn is-accent hidden" type="button">Recargar página</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+
+  <script src="blackhole-shader.js"></script>
+  <script src="cosmic-audio.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
